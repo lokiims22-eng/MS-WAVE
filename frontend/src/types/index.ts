@@ -1,0 +1,3 @@
+export type Category = 'all'|'web'|'images'|'videos'|'news'|'science'|'maps'|'weather'|'currency'|'crypto'|'country'|'space'|'book'|'music'|'archive'|'github';
+export type Result = {title:string;url:string;description:string;source:string;type:string;thumbnail?:string|null;publishedAt?:string|null;author?:string|null;score?:number;metadata?:Record<string,unknown>};
+export type SearchResponse = {query:string;category:string;results:Result[];sourcesQueried:number;successfulProviders:number;unavailableProviders:number;resultsCollected:number;duplicatesRemoved:number;providerStatus:{provider:string;success:boolean;elapsedMs:number;error?:string|null;results:number}[]};
