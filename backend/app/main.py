@@ -3,6 +3,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.openapi.models import OpenAPI
+from fastapi.openapi.utils import get_openapi
 from app.config import settings
 from app.auth.router import router as auth_router
 from app.api.search import router as search_router
@@ -26,6 +28,23 @@ async def lifespan(app):
 app=FastAPI(title='MS WAVE',version=settings.app_version,description='Legitimate multi-source metasearch and research assistant',lifespan=lifespan)
 origins=settings.allowed_origins or ['*']
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_credentials=bool(settings.allowed_origins),allow_methods=['GET','POST','DELETE','OPTIONS'],allow_headers=['Content-Type'])
+
+
+def ms_wave_openapi() -> dict:
+    """Generate and validate MS WAVE's OpenAPI document with FastAPI's OpenAPI model."""
+    if app.openapi_schema:
+        return app.openapi_schema
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes,
+    )
+    validated: OpenAPI = OpenAPI.model_validate(schema)
+    app.openapi_schema = validated.model_dump(mode='json', exclude_none=True)
+    return app.openapi_schema
+
+app.openapi = ms_wave_openapi
 
 @app.middleware('http')
 async def security_headers(request:Request,call_next):
